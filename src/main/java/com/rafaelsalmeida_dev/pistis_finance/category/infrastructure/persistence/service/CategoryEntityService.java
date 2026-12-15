@@ -1,0 +1,28 @@
+package com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.persistence.service;
+
+import com.rafaelsalmeida_dev.pistis_finance.category.domain.Category;
+import com.rafaelsalmeida_dev.pistis_finance.category.domain.exception.CategoryNotFoundException;
+import com.rafaelsalmeida_dev.pistis_finance.category.domain.repository.CategoryRepository;
+import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.persistence.mapper.CategoryEntityMapper;
+import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.persistence.repository.CategoryEntityRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class CategoryEntityService implements CategoryRepository {
+
+    private final CategoryEntityRepository repository;
+    private final CategoryEntityMapper mapper;
+
+    public CategoryEntityService(CategoryEntityRepository repository, CategoryEntityMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
+
+    @Override
+    public Optional<Category> findById(UUID id) {
+        return repository.findById(id).map(mapper::toDomain);
+    }
+}

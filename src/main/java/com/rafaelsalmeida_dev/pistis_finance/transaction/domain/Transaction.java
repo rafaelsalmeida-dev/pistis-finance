@@ -20,19 +20,45 @@ public class Transaction {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public Transaction(UUID id, String description, BigDecimal amount, TransactionType type, LocalDate date, String notes, UUID categoryId, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this.id = id;
+    public Transaction(String description, BigDecimal amount, TransactionType type, LocalDate date, String notes, UUID categoryId) {
+
+        validate(description, amount, type, date, categoryId);
+
+        this.id = UUID.randomUUID();
         this.description = description;
         this.amount = amount;
         this.type = type;
         this.date = date;
         this.notes = notes;
         this.categoryId = categoryId;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
-    public Transaction() {
+    private void validate(
+            String description,
+            BigDecimal amount,
+            TransactionType type,
+            LocalDate date,
+            UUID categoryId
+    ) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Description cannot be empty"
+            );
+        }
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Amount must be greater than zero"
+            );
+        }
+
+        if (type == null || date == null || categoryId == null) {
+            throw new IllegalArgumentException(
+                    "Required transaction fields cannot be null"
+            );
+        }
     }
 
     public UUID getId() {
