@@ -1,10 +1,14 @@
 package com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.service;
 
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.Transaction;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.PageResult;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionRepository;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.entity.TransactionEntity;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.mapper.TransactionEntityMapper;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.repository.TransactionEntityRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,5 +30,23 @@ public class TransactionEntityService implements TransactionRepository {
 
         return mapper.toDomain(savedTransaction);
 
+    }
+
+    @Override
+    public PageResult<Transaction> findAll(int page, int size, String direction) {
+
+        var sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, "date"));
+
+        var transactions = transactionEntityRepository.findAll(pageable).map(mapper::toDomain);
+
+        return new PageResult<>(
+                transactions.getContent(),
+                transactions.getNumber(),
+                transactions.getSize(),
+                transactions.getTotalElements(),
+                direction
+        );
     }
 }

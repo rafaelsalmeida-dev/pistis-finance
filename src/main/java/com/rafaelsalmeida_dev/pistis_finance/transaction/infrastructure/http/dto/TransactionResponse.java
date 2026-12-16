@@ -4,10 +4,9 @@ import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.enums.Transactio
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
-public record CreateTransactionResponse(
+public record TransactionResponse(
         UUID id,
         String description,
         BigDecimal amount,

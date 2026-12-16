@@ -1,10 +1,10 @@
-package com.rafaelsalmeida_dev.pistis_finance.transaction.application;
+package com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase;
 
 import com.rafaelsalmeida_dev.pistis_finance.category.domain.exception.CategoryNotFoundException;
 import com.rafaelsalmeida_dev.pistis_finance.category.domain.repository.CategoryRepository;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.input.PersistTransactionInput;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.mapper.TransactionMapper;
-import com.rafaelsalmeida_dev.pistis_finance.transaction.application.output.PersistTransactionOutput;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.application.output.TransactionOutput;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.Transaction;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ public class PersistTransactionUseCase {
         this.mapper = mapper;
     }
 
-    public PersistTransactionOutput execute(PersistTransactionInput input) {
+    public TransactionOutput execute(PersistTransactionInput input) {
 
         var category = categoryRepository.findById(input.categoryId())
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
@@ -35,7 +35,7 @@ public class PersistTransactionUseCase {
                         input.notes(),
                         category.getId()));
 
-        return mapper.toPersistOutput(transaction);
+        return mapper.toOutput(transaction);
 
     }
 }
