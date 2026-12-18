@@ -10,5 +10,6 @@ public interface TransactionRepository {
     Transaction save(Transaction transaction);
     PageResult<Transaction> findAll(int page, int size, String direction);
     Optional<Transaction> findById(UUID id);
+    void delete(Transaction transaction);
 
 }

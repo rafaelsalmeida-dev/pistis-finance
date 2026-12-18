@@ -1,6 +1,7 @@
 package com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.controller;
 
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.output.TransactionOutput;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.DeleteTransactionUseCase;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.FindAllTransactionsUseCase;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.FindTransactionByIdUseCase;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.PersistTransactionUseCase;
@@ -26,12 +27,14 @@ public class TransactionController {
    private final PersistTransactionUseCase persistTransactionUseCase;
    private final FindAllTransactionsUseCase findAllTransactionsUseCase;
    private final FindTransactionByIdUseCase findTransactionByIdUseCase;
+   private final DeleteTransactionUseCase deleteTransactionUseCase;
    private final TransactionHttpMapper mapper;
 
-    public TransactionController(PersistTransactionUseCase persistTransactionUseCase, FindAllTransactionsUseCase findAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, TransactionHttpMapper mapper) {
+    public TransactionController(PersistTransactionUseCase persistTransactionUseCase, FindAllTransactionsUseCase findAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, DeleteTransactionUseCase deleteTransactionUseCase, TransactionHttpMapper mapper) {
         this.persistTransactionUseCase = persistTransactionUseCase;
         this.findAllTransactionsUseCase = findAllTransactionsUseCase;
         this.findTransactionByIdUseCase = findTransactionByIdUseCase;
+        this.deleteTransactionUseCase = deleteTransactionUseCase;
         this.mapper = mapper;
     }
 
@@ -58,5 +61,10 @@ public class TransactionController {
         TransactionOutput transaction = persistTransactionUseCase.execute(mapper.toInput(request));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDto(transaction));
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable UUID id) {
+        deleteTransactionUseCase.execute(id);
     }
 }

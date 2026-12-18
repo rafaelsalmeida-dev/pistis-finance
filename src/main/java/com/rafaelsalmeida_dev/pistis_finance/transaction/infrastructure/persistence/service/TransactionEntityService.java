@@ -1,6 +1,7 @@
 package com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.service;
 
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.Transaction;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.exception.TransactionNotFoundException;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.PageResult;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionRepository;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.entity.TransactionEntity;
@@ -56,5 +57,11 @@ public class TransactionEntityService implements TransactionRepository {
     @Override
     public Optional<Transaction> findById(UUID id) {
         return transactionEntityRepository.findById(id).map(mapper::toDomain);
+    }
+
+    @Override
+    public void delete(Transaction transaction) {
+        var entity = mapper.toEntity(transaction);
+        transactionEntityRepository.delete(entity);
     }
 }
