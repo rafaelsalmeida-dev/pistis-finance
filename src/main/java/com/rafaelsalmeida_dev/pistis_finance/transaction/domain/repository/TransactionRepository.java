@@ -2,9 +2,13 @@ package com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository;
 
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.Transaction;
 
+import java.util.Optional;
+import java.util.UUID;
+
 public interface TransactionRepository {
 
     Transaction save(Transaction transaction);
     PageResult<Transaction> findAll(int page, int size, String direction);
+    Optional<Transaction> findById(UUID id);
 
 }

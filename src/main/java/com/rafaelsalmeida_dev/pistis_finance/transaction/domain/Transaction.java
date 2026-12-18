@@ -35,6 +35,19 @@ public class Transaction {
         this.updatedAt = LocalDateTime.now();
     }
 
+    public Transaction(UUID id, String description, BigDecimal amount, TransactionType type, LocalDate date, String notes, UUID categoryId) {
+
+        validate(description, amount, type, date, categoryId);
+
+        this.id = Objects.requireNonNull(id);
+        this.description = description;
+        this.amount = amount;
+        this.type = type;
+        this.date = date;
+        this.notes = notes;
+        this.categoryId = categoryId;
+    }
+
     private void validate(
             String description,
             BigDecimal amount,

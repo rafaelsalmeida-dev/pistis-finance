@@ -11,6 +11,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Service
 public class TransactionEntityService implements TransactionRepository {
 
@@ -48,5 +51,10 @@ public class TransactionEntityService implements TransactionRepository {
                 transactions.getTotalElements(),
                 direction
         );
+    }
+
+    @Override
+    public Optional<Transaction> findById(UUID id) {
+        return transactionEntityRepository.findById(id).map(mapper::toDomain);
     }
 }

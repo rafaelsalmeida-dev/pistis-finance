@@ -2,6 +2,7 @@ package com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.co
 
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.output.TransactionOutput;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.FindAllTransactionsUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.FindTransactionByIdUseCase;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.PersistTransactionUseCase;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.dto.CreateTransactionRequest;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.dto.TransactionResponse;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/transactions")
@@ -23,11 +25,13 @@ public class TransactionController {
 
    private final PersistTransactionUseCase persistTransactionUseCase;
    private final FindAllTransactionsUseCase findAllTransactionsUseCase;
+   private final FindTransactionByIdUseCase findTransactionByIdUseCase;
    private final TransactionHttpMapper mapper;
 
-    public TransactionController(PersistTransactionUseCase persistTransactionUseCase, FindAllTransactionsUseCase findAllTransactionsUseCase, TransactionHttpMapper mapper) {
+    public TransactionController(PersistTransactionUseCase persistTransactionUseCase, FindAllTransactionsUseCase findAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, TransactionHttpMapper mapper) {
         this.persistTransactionUseCase = persistTransactionUseCase;
         this.findAllTransactionsUseCase = findAllTransactionsUseCase;
+        this.findTransactionByIdUseCase = findTransactionByIdUseCase;
         this.mapper = mapper;
     }
 
@@ -37,6 +41,15 @@ public class TransactionController {
                                              @RequestParam(value = "direction", defaultValue = "desc") String direction) {
 
         return mapper.toPage(findAllTransactionsUseCase.execute(page,size,direction));
+
+    }
+
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public TransactionResponse findById(@PathVariable UUID id) {
+
+        var transaction = findTransactionByIdUseCase.execute(id);
+
+        return mapper.toDto(transaction);
 
     }
 

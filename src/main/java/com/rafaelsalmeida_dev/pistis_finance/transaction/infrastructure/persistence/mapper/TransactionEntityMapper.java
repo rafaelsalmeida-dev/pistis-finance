@@ -31,6 +31,7 @@ public interface TransactionEntityMapper {
         }
 
         return new Transaction(
+                entity.getId(),
                 entity.getDescription(),
                 entity.getAmount(),
                 entity.getType(),

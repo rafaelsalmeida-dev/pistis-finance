@@ -1,4 +1,4 @@
-package com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.persistence.exception.record;
+package com.rafaelsalmeida_dev.pistis_finance.core.exception.record;
 
 import java.time.LocalDateTime;
 
