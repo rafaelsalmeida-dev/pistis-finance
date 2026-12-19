@@ -60,6 +60,17 @@ public class TransactionEntityService implements TransactionRepository {
     }
 
     @Override
+    public Transaction update(Transaction transaction) {
+
+        var entity = mapper.toEntity(transaction);
+
+        var savedTransactionEntity = transactionEntityRepository.save(entity);
+
+        return mapper.toDomain(savedTransactionEntity);
+
+    }
+
+    @Override
     public void delete(Transaction transaction) {
         var entity = mapper.toEntity(transaction);
         transactionEntityRepository.delete(entity);

@@ -11,5 +11,6 @@ public interface TransactionRepository {
     PageResult<Transaction> findAll(int page, int size, String direction);
     Optional<Transaction> findById(UUID id);
     void delete(Transaction transaction);
+    Transaction update(Transaction transaction);
 
 }

@@ -48,30 +48,23 @@ public class Transaction {
         this.categoryId = categoryId;
     }
 
-    private void validate(
-            String description,
-            BigDecimal amount,
-            TransactionType type,
-            LocalDate date,
-            UUID categoryId
-    ) {
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Description cannot be empty"
-            );
-        }
+    public void update(String description,
+                       BigDecimal amount,
+                       TransactionType type,
+                       LocalDate date,
+                       String notes,
+                       UUID categoryId) {
 
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "Amount must be greater than zero"
-            );
-        }
+        validate(description, amount, type, date, categoryId);
 
-        if (type == null || date == null || categoryId == null) {
-            throw new IllegalArgumentException(
-                    "Required transaction fields cannot be null"
-            );
-        }
+        this.description = description;
+        this.amount = amount;
+        this.type = type;
+        this.date = date;
+        this.notes = notes;
+        this.categoryId = categoryId;
+        this.updatedAt = LocalDateTime.now();
+
     }
 
     public UUID getId() {
@@ -120,5 +113,36 @@ public class Transaction {
     @Override
     public int hashCode() {
         return Objects.hash(id, description, amount, type, date, notes, categoryId, createdAt, updatedAt);
+    }
+
+    private void validate(
+            String description,
+            BigDecimal amount,
+            TransactionType type,
+            LocalDate date,
+            UUID categoryId
+    ) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Description cannot be empty"
+            );
+        }
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Amount must be greater than zero"
+            );
+        }
+
+        if (type == null || date == null || categoryId == null) {
+            throw new IllegalArgumentException(
+                    "Required transaction fields cannot be null"
+            );
+        }
+
+        if (type != TransactionType.EXPENSE &&
+                type != TransactionType.INCOME) {
+            throw new IllegalArgumentException("Invalid transaction type!");
+        }
     }
 }

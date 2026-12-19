@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public record CreateTransactionRequest(
+public record TransactionRequest(
         @NotBlank(message = "Description is required")
         @Size(max = 255, message = "Description must not exceed 255 characters")
         String description,

@@ -6,6 +6,7 @@ import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.exception.Transa
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -75,6 +76,7 @@ public class GlobalHandlerException {
 
         return ResponseEntity.status(status).body(body);
     }
+
 
 
 }

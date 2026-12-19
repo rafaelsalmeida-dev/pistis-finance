@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public record PersistTransactionInput(
+public record TransactionInput(
         String description,
         BigDecimal amount,
         TransactionType type,
