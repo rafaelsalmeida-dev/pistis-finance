@@ -7,7 +7,19 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface CategoryEntityMapper {
+    CategoryEntity toEntity(Category category);
 
-    Category toDomain(CategoryEntity entity);
+    default Category toDomain(CategoryEntity entity) {
+        if(entity == null) {
+            return null;
+        }
+
+        return new Category(
+                entity.getId(),
+                entity.getName(),
+                entity.getDescription(),
+                entity.getCreatedAt()
+        );
+    }
 
 }

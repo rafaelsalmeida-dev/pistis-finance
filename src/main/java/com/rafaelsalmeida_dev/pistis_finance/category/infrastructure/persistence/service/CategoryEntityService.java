@@ -25,4 +25,29 @@ public class CategoryEntityService implements CategoryRepository {
     public Optional<Category> findById(UUID id) {
         return repository.findById(id).map(mapper::toDomain);
     }
+
+    @Override
+    public Category save(Category category) {
+        var entity = mapper.toEntity(category);
+
+        var savedCategory = repository.save(entity);
+
+        return mapper.toDomain(savedCategory);
+
+    }
+
+    @Override
+    public Category update(Category category) {
+        var entity = mapper.toEntity(category);
+
+        var updatedCategory = repository.save(entity);
+
+        return mapper.toDomain(updatedCategory);
+
+    }
+
+    @Override
+    public void delete(Category category) {
+        repository.delete(mapper.toEntity(category));
+    }
 }

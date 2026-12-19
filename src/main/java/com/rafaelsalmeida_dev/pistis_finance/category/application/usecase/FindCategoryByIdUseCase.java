@@ -1,4 +1,4 @@
-package com.rafaelsalmeida_dev.pistis_finance.category.application;
+package com.rafaelsalmeida_dev.pistis_finance.category.application.usecase;
 
 import com.rafaelsalmeida_dev.pistis_finance.category.application.mapper.CategoryMapper;
 import com.rafaelsalmeida_dev.pistis_finance.category.application.output.CategoryOutput;

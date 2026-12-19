@@ -1,13 +1,17 @@
 package com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.controller;
 
-import com.rafaelsalmeida_dev.pistis_finance.category.application.FindCategoryByIdUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.DeleteCategoryUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.FindCategoryByIdUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.PersistCategoryUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.UpdateCategoryUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.dto.CategoryRequest;
 import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.dto.CategoryResponse;
 import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.mapper.CategoryRequestMapper;
-import jakarta.websocket.server.PathParam;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -16,18 +20,47 @@ import java.util.UUID;
 public class CategoryController {
 
     private final FindCategoryByIdUseCase findCategoryByIdUseCase;
+    private final PersistCategoryUseCase persistCategoryUseCase;
+    private final UpdateCategoryUseCase updateCategoryUseCase;
+    private final DeleteCategoryUseCase deleteCategoryUseCase;
     private final CategoryRequestMapper mapper;
 
-    public CategoryController(FindCategoryByIdUseCase findCategoryByIdUseCase, CategoryRequestMapper mapper) {
+    public CategoryController(FindCategoryByIdUseCase findCategoryByIdUseCase, PersistCategoryUseCase persistCategoryUseCase, UpdateCategoryUseCase updateCategoryUseCase, DeleteCategoryUseCase deleteCategoryUseCase, CategoryRequestMapper mapper) {
         this.findCategoryByIdUseCase = findCategoryByIdUseCase;
+        this.persistCategoryUseCase = persistCategoryUseCase;
+        this.updateCategoryUseCase = updateCategoryUseCase;
+        this.deleteCategoryUseCase = deleteCategoryUseCase;
         this.mapper = mapper;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public CategoryResponse findById(@PathVariable UUID id) {
         var category = findCategoryByIdUseCase.execute(id);
 
         return mapper.toResponse(category);
 
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CategoryResponse> save(@RequestBody @Valid CategoryRequest request) {
+
+        var category = persistCategoryUseCase.execute(mapper.toInput(request));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(category));
+
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public CategoryResponse update(@PathVariable UUID id, @RequestBody @Valid CategoryRequest request) {
+
+        var category = updateCategoryUseCase.execute(id, mapper.toInput(request));
+
+        return mapper.toResponse(category);
+
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable UUID id) {
+        deleteCategoryUseCase.execute(id);
     }
 }

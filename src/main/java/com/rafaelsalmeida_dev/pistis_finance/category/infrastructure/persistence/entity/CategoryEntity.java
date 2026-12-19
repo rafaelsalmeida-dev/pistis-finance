@@ -49,8 +49,6 @@ public class CategoryEntity {
         this.description = description;
     }
 
-
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
