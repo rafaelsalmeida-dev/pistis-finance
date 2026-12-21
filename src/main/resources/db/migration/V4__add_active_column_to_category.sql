@@ -1,0 +1,2 @@
+ALTER TABLE tb_categories
+    ADD COLUMN activated BOOLEAN NOT NULL DEFAULT TRUE;

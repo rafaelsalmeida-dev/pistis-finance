@@ -22,7 +22,8 @@ public class UpdateCategoryUseCase {
 
     public CategoryOutput execute(UUID id, CategoryInput input) {
 
-        var category = categoryRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
+        var category = categoryRepository.findByIdAndActivatedTrue(id)
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
 
         category.update(input.name(), input.description());
 

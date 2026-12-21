@@ -25,6 +25,9 @@ public class CategoryEntity {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private boolean activated = true;
+
     public UUID getId() {
         return id;
     }
@@ -49,6 +52,14 @@ public class CategoryEntity {
         this.description = description;
     }
 
+    public boolean isActivated() {
+        return activated;
+    }
+
+    public void setActivated(boolean activated) {
+        this.activated = activated;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -61,11 +72,11 @@ public class CategoryEntity {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         CategoryEntity that = (CategoryEntity) o;
-        return Objects.equals(id, that.id) && Objects.equals(name, that.name) && Objects.equals(description, that.description) && Objects.equals(createdAt, that.createdAt);
+        return activated == that.activated && Objects.equals(id, that.id) && Objects.equals(name, that.name) && Objects.equals(description, that.description) && Objects.equals(createdAt, that.createdAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, createdAt);
+        return Objects.hash(id, name, description, createdAt, activated);
     }
 }

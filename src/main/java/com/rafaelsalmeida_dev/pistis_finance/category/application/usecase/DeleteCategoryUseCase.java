@@ -21,7 +21,9 @@ public class DeleteCategoryUseCase {
         var category = categoryRepository.findById(id)
             .orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
 
-        categoryRepository.delete(category);
+        category.deactivate();
+
+        categoryRepository.save(category);
 
     }
 }

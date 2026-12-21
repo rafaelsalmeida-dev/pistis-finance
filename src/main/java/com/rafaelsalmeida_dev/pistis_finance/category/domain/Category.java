@@ -12,12 +12,14 @@ public class Category {
     private String name;
     private String description;
     private LocalDateTime createdAt;
+    private boolean activated;
 
-    public Category(UUID id, String name, String description, LocalDateTime createdAt) {
+    public Category(UUID id, String name, String description, LocalDateTime createdAt, boolean activated) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.createdAt = createdAt;
+        this.activated = activated;
     }
 
     public Category(String name, String description) {
@@ -25,6 +27,21 @@ public class Category {
         this.name = name;
         this.description = description;
         this.createdAt = LocalDateTime.now();
+        this.activated = true;
+    }
+
+    public void deactivate() {
+
+        if(!this.activated) throw new RuntimeException("This category is already deactivated");
+
+        this.activated = false;
+
+    }
+
+    public void activate() {
+        if(this.activated) throw new RuntimeException("This category is already activated");
+
+        this.activated = true;
     }
 
     public void update(String name, String description) {
@@ -48,15 +65,19 @@ public class Category {
         return createdAt;
     }
 
+    public boolean isActivated() {
+        return activated;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Category category = (Category) o;
-        return Objects.equals(id, category.id) && Objects.equals(name, category.name) && Objects.equals(description, category.description) && Objects.equals(createdAt, category.createdAt);
+        return activated == category.activated && Objects.equals(id, category.id) && Objects.equals(name, category.name) && Objects.equals(description, category.description) && Objects.equals(createdAt, category.createdAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, createdAt);
+        return Objects.hash(id, name, description, createdAt, activated);
     }
 }

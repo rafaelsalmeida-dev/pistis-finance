@@ -25,7 +25,7 @@ public class CategoryEntityService implements CategoryRepository {
 
     @Override
     public List<Category> findAll() {
-        List<CategoryEntity> categoryEntities = repository.findAll();
+        List<CategoryEntity> categoryEntities = repository.findAllByActivatedTrue();
 
         return categoryEntities.stream().map(mapper::toDomain).toList();
     }
@@ -56,7 +56,8 @@ public class CategoryEntityService implements CategoryRepository {
     }
 
     @Override
-    public void delete(Category category) {
-        repository.delete(mapper.toEntity(category));
+    public Optional<Category> findByIdAndActivatedTrue(UUID id) {
+        return repository.findByIdAndActivatedTrue(id)
+                .map(mapper::toDomain);
     }
 }

@@ -24,7 +24,7 @@ public class PersistTransactionUseCase {
 
     public TransactionOutput execute(TransactionInput input) {
 
-        var category = categoryRepository.findById(input.categoryId())
+        var category = categoryRepository.findByIdAndActivatedTrue(input.categoryId())
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
 
         var transaction = transactionRepository.save(

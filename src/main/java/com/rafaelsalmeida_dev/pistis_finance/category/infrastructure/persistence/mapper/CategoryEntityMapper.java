@@ -18,7 +18,8 @@ public interface CategoryEntityMapper {
                 entity.getId(),
                 entity.getName(),
                 entity.getDescription(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.isActivated()
         );
     }
 

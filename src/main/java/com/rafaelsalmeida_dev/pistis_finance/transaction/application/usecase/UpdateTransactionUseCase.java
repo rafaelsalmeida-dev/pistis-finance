@@ -29,7 +29,7 @@ public class UpdateTransactionUseCase {
         var transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new TransactionNotFoundException("Transaction not found!"));
 
-        categoryRepository.findById(input.categoryId())
+        categoryRepository.findByIdAndActivatedTrue(input.categoryId())
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
 
 

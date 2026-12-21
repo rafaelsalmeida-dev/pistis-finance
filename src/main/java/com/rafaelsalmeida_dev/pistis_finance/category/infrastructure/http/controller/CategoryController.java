@@ -22,14 +22,16 @@ public class CategoryController {
     private final PersistCategoryUseCase persistCategoryUseCase;
     private final UpdateCategoryUseCase updateCategoryUseCase;
     private final DeleteCategoryUseCase deleteCategoryUseCase;
+    private final ActivateCategoryUseCase activateCategoryUseCase;
     private final CategoryRequestMapper mapper;
 
-    public CategoryController(FindAllCategoriesUseCase findAllCategoriesUseCase, FindCategoryByIdUseCase findCategoryByIdUseCase, PersistCategoryUseCase persistCategoryUseCase, UpdateCategoryUseCase updateCategoryUseCase, DeleteCategoryUseCase deleteCategoryUseCase, CategoryRequestMapper mapper) {
+    public CategoryController(FindAllCategoriesUseCase findAllCategoriesUseCase, FindCategoryByIdUseCase findCategoryByIdUseCase, PersistCategoryUseCase persistCategoryUseCase, UpdateCategoryUseCase updateCategoryUseCase, DeleteCategoryUseCase deleteCategoryUseCase, ActivateCategoryUseCase activateCategoryUseCase, CategoryRequestMapper mapper) {
         this.findAllCategoriesUseCase = findAllCategoriesUseCase;
         this.findCategoryByIdUseCase = findCategoryByIdUseCase;
         this.persistCategoryUseCase = persistCategoryUseCase;
         this.updateCategoryUseCase = updateCategoryUseCase;
         this.deleteCategoryUseCase = deleteCategoryUseCase;
+        this.activateCategoryUseCase = activateCategoryUseCase;
         this.mapper = mapper;
     }
 
@@ -70,5 +72,10 @@ public class CategoryController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable UUID id) {
         deleteCategoryUseCase.execute(id);
+    }
+
+    @PatchMapping("/{id}/activate")
+    public void activateCategory(@PathVariable UUID id) {
+        activateCategoryUseCase.execute(id);
     }
 }
