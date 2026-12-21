@@ -1,9 +1,6 @@
 package com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.controller;
 
-import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.DeleteCategoryUseCase;
-import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.FindCategoryByIdUseCase;
-import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.PersistCategoryUseCase;
-import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.UpdateCategoryUseCase;
+import com.rafaelsalmeida_dev.pistis_finance.category.application.usecase.*;
 import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.dto.CategoryRequest;
 import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.dto.CategoryResponse;
 import com.rafaelsalmeida_dev.pistis_finance.category.infrastructure.http.mapper.CategoryRequestMapper;
@@ -13,24 +10,35 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/categories")
 public class CategoryController {
 
+    private final FindAllCategoriesUseCase findAllCategoriesUseCase;
     private final FindCategoryByIdUseCase findCategoryByIdUseCase;
     private final PersistCategoryUseCase persistCategoryUseCase;
     private final UpdateCategoryUseCase updateCategoryUseCase;
     private final DeleteCategoryUseCase deleteCategoryUseCase;
     private final CategoryRequestMapper mapper;
 
-    public CategoryController(FindCategoryByIdUseCase findCategoryByIdUseCase, PersistCategoryUseCase persistCategoryUseCase, UpdateCategoryUseCase updateCategoryUseCase, DeleteCategoryUseCase deleteCategoryUseCase, CategoryRequestMapper mapper) {
+    public CategoryController(FindAllCategoriesUseCase findAllCategoriesUseCase, FindCategoryByIdUseCase findCategoryByIdUseCase, PersistCategoryUseCase persistCategoryUseCase, UpdateCategoryUseCase updateCategoryUseCase, DeleteCategoryUseCase deleteCategoryUseCase, CategoryRequestMapper mapper) {
+        this.findAllCategoriesUseCase = findAllCategoriesUseCase;
         this.findCategoryByIdUseCase = findCategoryByIdUseCase;
         this.persistCategoryUseCase = persistCategoryUseCase;
         this.updateCategoryUseCase = updateCategoryUseCase;
         this.deleteCategoryUseCase = deleteCategoryUseCase;
         this.mapper = mapper;
+    }
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<CategoryResponse> findAll() {
+        var categories = findAllCategoriesUseCase.execute();
+
+        return categories.stream().map(mapper::toResponse).toList();
+
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
