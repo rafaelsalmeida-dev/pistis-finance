@@ -2,6 +2,7 @@ package com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.co
 
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.output.TransactionOutput;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.usecase.*;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.enums.TransactionType;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.dto.TransactionRequest;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.dto.TransactionResponse;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.http.mapper.TransactionHttpMapper;
@@ -20,14 +21,16 @@ public class TransactionController {
 
    private final PersistTransactionUseCase persistTransactionUseCase;
    private final FindAllTransactionsUseCase findAllTransactionsUseCase;
+   private final FindAllTransactionsByTypeUseCase findAllTransactionsByTypeUseCase;
    private final FindTransactionByIdUseCase findTransactionByIdUseCase;
    private final UpdateTransactionUseCase updateTransactionUseCase;
    private final DeleteTransactionUseCase deleteTransactionUseCase;
    private final TransactionHttpMapper mapper;
 
-    public TransactionController(PersistTransactionUseCase persistTransactionUseCase, FindAllTransactionsUseCase findAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, UpdateTransactionUseCase updateTransactionUseCase, DeleteTransactionUseCase deleteTransactionUseCase, TransactionHttpMapper mapper) {
+    public TransactionController(PersistTransactionUseCase persistTransactionUseCase, FindAllTransactionsUseCase findAllTransactionsUseCase, FindAllTransactionsByTypeUseCase findAllTransactionsByTypeUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, UpdateTransactionUseCase updateTransactionUseCase, DeleteTransactionUseCase deleteTransactionUseCase, TransactionHttpMapper mapper) {
         this.persistTransactionUseCase = persistTransactionUseCase;
         this.findAllTransactionsUseCase = findAllTransactionsUseCase;
+        this.findAllTransactionsByTypeUseCase = findAllTransactionsByTypeUseCase;
         this.findTransactionByIdUseCase = findTransactionByIdUseCase;
         this.updateTransactionUseCase = updateTransactionUseCase;
         this.deleteTransactionUseCase = deleteTransactionUseCase;
@@ -40,6 +43,17 @@ public class TransactionController {
                                              @RequestParam(value = "direction", defaultValue = "desc") String direction) {
 
         return mapper.toPage(findAllTransactionsUseCase.execute(page,size,direction));
+
+    }
+
+    @GetMapping(value = "/type", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Page<TransactionResponse> findAllByType(
+            @RequestParam(value = "type") String type,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "12") Integer size,
+            @RequestParam(value = "direction", defaultValue = "desc") String direction) {
+
+        return mapper.toPage(findAllTransactionsByTypeUseCase.execute(type,page,size,direction));
 
     }
 
