@@ -9,8 +9,7 @@ import java.util.UUID;
 public interface TransactionRepository {
 
     Transaction save(Transaction transaction);
-    PageResult<Transaction> findAll(int page, int size, String direction);
-    PageResult<Transaction> findAllByType(TransactionType type, int page, int size, String direction);
+    PageResult<Transaction> findAll(TransactionFilter filter, int page, int size, String direction);
     Optional<Transaction> findById(UUID id);
     void delete(Transaction transaction);
     Transaction update(Transaction transaction);

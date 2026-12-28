@@ -3,16 +3,19 @@ package com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persist
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.Transaction;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.enums.TransactionType;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.PageResult;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionFilter;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionRepository;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.entity.TransactionEntity;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.mapper.TransactionEntityMapper;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.infrastructure.persistence.repository.TransactionEntityRepository;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,36 +41,18 @@ public class TransactionEntityService implements TransactionRepository {
     }
 
     @Override
-    public PageResult<Transaction> findAll(int page, int size, String direction) {
+    public PageResult<Transaction> findAll(TransactionFilter filter, int page, int size, String direction) {
 
         Pageable pageable = getPageable(page, size, direction);
 
-        var transactions = transactionEntityRepository.findAll(pageable).map(mapper::toDomain);
+        var start = filter.startDate() != null ? filter.startDate() : LocalDate.of(1900, 1, 1);
+        var end = filter.endDate() != null ? filter.endDate() : LocalDate.of(3000, 1, 1);
 
-        return new PageResult<>(
-                transactions.getContent(),
-                transactions.getNumber(),
-                transactions.getSize(),
-                transactions.getTotalElements(),
-                direction
-        );
-    }
+        var transactions = transactionEntityRepository.findByFilter(filter.type(),
+                filter.categoryId(), start, end, pageable)
+                .map(mapper::toDomain);
 
-    @Override
-    public PageResult<Transaction> findAllByType(TransactionType type, int page, int size, String direction) {
-
-        Pageable pageable = getPageable(page, size, direction);
-
-        var transactions = transactionEntityRepository.findAllByType(type, pageable).map(mapper::toDomain);
-
-        return new PageResult<>(
-                transactions.getContent(),
-                transactions.getNumber(),
-                transactions.getSize(),
-                transactions.getTotalElements(),
-                direction
-        );
-
+        return getTransactionPageResult(direction, transactions);
     }
 
     @Override
@@ -95,7 +80,17 @@ public class TransactionEntityService implements TransactionRepository {
     private static @NonNull Pageable getPageable(int page, int size, String direction) {
         var sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, "date"));
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, "date", "createdAt"));
         return pageable;
+    }
+
+    private static @NonNull PageResult<Transaction> getTransactionPageResult(String direction, Page<Transaction> transactions) {
+        return new PageResult<>(
+                transactions.getContent(),
+                transactions.getNumber(),
+                transactions.getSize(),
+                transactions.getTotalElements(),
+                direction
+        );
     }
 }

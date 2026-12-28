@@ -9,9 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 
@@ -25,15 +25,7 @@ public class GlobalHandlerException {
     ) {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
-        ErrorResponse body = new ErrorResponse(
-                LocalDateTime.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                ex.getMessage(),
-                request.getRequestURI()
-        );
-
-        return ResponseEntity.status(status).body(body);
+        return build(status, ex.getMessage(), request);
     }
 
     @ExceptionHandler(CategoryNotFoundException.class)
@@ -43,15 +35,7 @@ public class GlobalHandlerException {
     ) {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
-        ErrorResponse body = new ErrorResponse(
-                LocalDateTime.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                ex.getMessage(),
-                request.getRequestURI()
-        );
-
-        return ResponseEntity.status(status).body(body);
+      return build(status, ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -67,32 +51,31 @@ public class GlobalHandlerException {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
 
-        ErrorResponse body = new ErrorResponse(
-                LocalDateTime.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                message,
-                request.getRequestURI()
-        );
+        return build(status, message, request);
+    }
 
-        return ResponseEntity.status(status).body(body);
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        var message = "Invalid value '%s' for parameter '%s'"
+                .formatted(ex.getValue(), ex.getName());
+        return build(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(
-            IllegalArgumentException ex,
-            HttpServletRequest request
-    ) {
-        HttpStatus status = HttpStatus.BAD_REQUEST;
+            IllegalArgumentException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Invalid request", request);
+    }
 
-        ErrorResponse body = new ErrorResponse(
+    private ResponseEntity<ErrorResponse> build(
+            HttpStatus status, String message, HttpServletRequest request) {
+        var body = new ErrorResponse(
                 LocalDateTime.now(),
                 status.value(),
                 status.getReasonPhrase(),
-                ex.getMessage(),
-                request.getRequestURI()
-        );
-
+                message,
+                request.getRequestURI());
         return ResponseEntity.status(status).body(body);
     }
 

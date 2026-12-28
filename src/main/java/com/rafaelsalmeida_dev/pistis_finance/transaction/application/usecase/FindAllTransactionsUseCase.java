@@ -4,6 +4,7 @@ import com.rafaelsalmeida_dev.pistis_finance.transaction.application.mapper.Tran
 import com.rafaelsalmeida_dev.pistis_finance.transaction.application.output.TransactionOutput;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.Transaction;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.PageResult;
+import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionFilter;
 import com.rafaelsalmeida_dev.pistis_finance.transaction.domain.repository.TransactionRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -19,7 +20,7 @@ public class FindAllTransactionsUseCase{
         this.mapper = mapper;
     }
 
-    public PageResult<TransactionOutput> execute(int page, int size, String direction) {
+    public PageResult<TransactionOutput> execute(TransactionFilter filter, int page, int size, String direction) {
 
         if(page < 0 || size < 1 || size > 100) {
 
@@ -27,7 +28,9 @@ public class FindAllTransactionsUseCase{
 
         }
 
-        return transactionRepository.findAll(page,size,direction).map(mapper::toOutput);
+
+
+        return transactionRepository.findAll(filter, page,size,direction).map(mapper::toOutput);
 
     }
 
